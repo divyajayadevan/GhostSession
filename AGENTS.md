@@ -45,7 +45,7 @@ After implementing a feature:
 ## 6. Work log – after every approved commit
 Get the current date and time in IST:
 - PowerShell: `Get-Date -Format "yyyy-MM-dd HH:mm"`
-- bash: `TZ=Asia/Kolkata date "+%Y-%m-%d %H:%M"`
+- bash: `date "+%Y-%m-%d %H:%M"` (laptop clock must be set to IST; do not add `TZ=Asia/Kolkata`, which gives UTC in Git Bash on Windows)
 
 Append an entry to the **top** of the entries in `WORKLOG.md` using the template there, including the commit hash (`git rev-parse --short HEAD`). Then commit the log update as `log: T05 worklog entry (Divya)` (this follow-up commit is pre-approved).
 
