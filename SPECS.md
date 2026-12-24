@@ -246,4 +246,4 @@ Divya (~60%): security engine, SDK, server, infra. Lakshmi (~40%): apps, dashboa
 | Date (IST) | Person | Change |
 | --- | --- | --- |
 | 2026-12-24 | Divya | Initial specification |
-| 2026-12-24 | Divya | Docker setup command is now `npm run db:up`, because Compose does not find the root `.env` when run with `-f infra/docker-compose.yml` |
+| 2026-12-25 | Divya | Docker setup command is now `npm run db:up`, because Compose does not find the root `.env` when run with `-f infra/docker-compose.yml` |
