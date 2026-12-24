@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build and test output
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.eslintcache
+.vite/
+
+# Logs
+logs/
+*.log
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+
+# MaxMind GeoLite2 databases (licensed, must not be redistributed)
+*.mmdb
+data/geoip/*
+!data/geoip/.gitkeep
+
+# Python (attack-sim)
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,10 @@
+dist
+coverage
+playwright-report
+package-lock.json
+
+# Hand-maintained project documents
+SPECS.md
+AGENTS.md
+CLAUDE.md
+WORKLOG.md
