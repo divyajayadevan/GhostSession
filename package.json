@@ -8,17 +8,17 @@
     "node": ">=24 <25"
   },
   "workspaces": [
-    "packages/*",
-    "apps/*"
+    "backend",
+    "frontend/*"
   ],
   "scripts": {
-    "dev": "tsx watch --env-file=.env apps/securebank-api/src/index.ts",
+    "dev": "tsx watch --env-file=.env backend/src/index.ts",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "vitest run",
-    "format": "prettier --write .",
-    "db:up": "docker compose --env-file .env -f infra/docker-compose.yml up -d --wait",
-    "db:down": "docker compose --env-file .env -f infra/docker-compose.yml down"
+    "test": "npm test --workspaces --if-present",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,css,yml}\"",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -30,5 +30,9 @@
     "typescript": "~6.0",
     "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 100
   }
 }

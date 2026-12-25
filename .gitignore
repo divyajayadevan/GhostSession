@@ -22,8 +22,7 @@ logs/
 
 # MaxMind GeoLite2 databases (licensed, must not be redistributed)
 *.mmdb
-data/geoip/*
-!data/geoip/.gitkeep
+/data/
 
 # Python (attack-sim)
 __pycache__/
