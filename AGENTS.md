@@ -10,8 +10,8 @@ These rules apply to **every session** in this repository. Follow them exactly.
 5. Restate the task, the files/folders you plan to touch, and your step-by-step plan. **Wait for approval.**
 
 ## 2. Ownership
-- **Divya (Person 1):** `packages/engine`, `packages/ghost-client`, `apps/securebank-api`, `infra/`
-- **Lakshmi (Person 2):** `apps/securebank-web`, `apps/admin-dashboard`, `attack-sim/`, `eval/`, `docs/`
+- **Divya (Person 1):** `backend/`, `frontend/client-sdk/`, `docker-compose.yml`
+- **Lakshmi (Person 2):** `frontend/bank-web/`, `frontend/admin-dashboard/`, `attack-sim/`, `eval/`
 - **Both:** `contracts/`, root config files, `SPECS.md`
 - Never edit the other person's folders or `contracts/` without explicit approval. If needed, explain why and ask.
 
@@ -22,6 +22,7 @@ These rules apply to **every session** in this repository. Follow them exactly.
 - TypeScript strict mode. Small, readable functions. Comments explain *why*, not *what*.
 - Never put secrets, `.env`, or `*.mmdb` files in code or git.
 - Keep changes scoped to the current task.
+- Keep the file structure simple: create a folder or config file only when it is needed, with no placeholders.
 
 ## 4. Testing (required before any commit)
 After implementing a feature:

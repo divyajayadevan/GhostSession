@@ -29,7 +29,7 @@ Each layer can be toggled at runtime from the admin dashboard (for demo and eval
 
 ```
 Victim browser ──► Express server (port 4000) ──► Redis / PostgreSQL / GeoLite2 files
-  securebank-web     ├─ GhostSession middleware (guards every protected route)
+  bank-web           ├─ GhostSession middleware (guards every protected route)
   + ghost-client SDK ├─ Auth service
                      ├─ SecureBank API
 Attacker ──────────► └─ Admin API + Socket.IO ◄──► admin-dashboard
@@ -88,7 +88,7 @@ Target overhead: p95 < 15 ms per request. Target alert/logout latency: < 1 s.
 
 ## 6. Interfaces (draft – finalised and frozen in task T01)
 
-**Ports:** API server 4000 · securebank-web 5173 · admin-dashboard 5174 · Redis 6379 · Postgres 5432.
+**Ports:** API server 4000 · bank-web 5173 · admin-dashboard 5174 · Redis 6379 · Postgres 5432.
 
 **REST**
 - Auth: `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/step-up`
@@ -129,20 +129,19 @@ Do not add other major dependencies without asking.
 ```
 ghostsession/
   SPECS.md  AGENTS.md  CLAUDE.md  WORKLOG.md  README.md
-  contracts/              BOTH – frozen end of Week 1 (openapi.yaml, events.ts, ghost-client.d.ts, CHANGELOG.md)
-  packages/
-    engine/               DIVYA – middleware, rules, auth, admin API, sockets
-    ghost-client/         DIVYA – browser SDK (fingerprint + DPoP)
-  apps/
-    securebank-api/       DIVYA – Express server that mounts engine + bank routes
-    securebank-web/       LAKSHMI – victim-facing React app
+  docker-compose.yml      DIVYA – Redis and Postgres
+  backend/                DIVYA – Express server: security engine, auth, bank API, admin API, sockets
+  frontend/
+    bank-web/             LAKSHMI – victim-facing React app
     admin-dashboard/      LAKSHMI – security admin React app
+    client-sdk/           DIVYA – ghost-client browser SDK (fingerprint + DPoP)
   attack-sim/             LAKSHMI – attacker scripts (Python, curl)
   eval/                   LAKSHMI – evaluation harness and results
-  infra/docker-compose.yml  DIVYA
+  contracts/              BOTH – frozen end of Week 1 (openapi.yaml, events.ts, ghost-client.d.ts, CHANGELOG.md)
   data/geoip/             local only, git-ignored (*.mmdb)
-  docs/                   LAKSHMI leads, both contribute
 ```
+
+**Keep it simple:** create a folder only when its work starts, with no placeholder files. Inside `backend/src`, each feature gets its own folder with its tests beside it (e.g. `auth/`, `sessions/`, `risk-rules/`), so work on one feature rarely affects another. npm picks up new folders in `frontend/` automatically.
 
 **Rule:** each person edits only their own folders. Edits to `contracts/` or another person's folder need both to agree, and are noted in `contracts/CHANGELOG.md` and `WORKLOG.md`.
 
@@ -158,7 +157,7 @@ Divya (~60%): security engine, SDK, server, infra. Lakshmi (~40%): apps, dashboa
 | T04 | Prisma schema + seed data | Divya | 1 | T03 | Migration runs; demo users/accounts seeded |
 | T05 | Auth: login (bcrypt), logout, ES256 JWT issue/verify | Divya | 1 | T04 | Login returns a token via curl |
 | T06 | Redis session store + revocation check | Divya | 1 | T05 | Revoked session gets 401 |
-| T07 | securebank-web setup: Vite, React, Tailwind, routing, layout | Lakshmi | 1 | T02 | Empty pages navigable |
+| T07 | bank-web setup: Vite, React, Tailwind, routing, layout | Lakshmi | 1 | T02 | Empty pages navigable |
 | T08 | admin-dashboard setup + admin login screen | Lakshmi | 1 | T02 | Empty pages navigable |
 | T09 | MSW mock API + mock Socket.IO emitter from contracts | Lakshmi | 1 | T01 | Frontends run with no backend |
 | T10 | ghost-client fingerprint collector | Divya | 2 | T01 | Stable hash across reloads |
@@ -219,12 +218,12 @@ Divya (~60%): security engine, SDK, server, infra. Lakshmi (~40%): apps, dashboa
 
 ### Divya only
 - [ ] Create the GitHub repo, add Lakshmi as collaborator, protect `main` (PRs only)
-- [ ] Free MaxMind account → license key → download **GeoLite2-City** and **GeoLite2-ASN** `.mmdb` into `data/geoip/` (git-ignored); share privately with Lakshmi; add MaxMind attribution to README
+- [ ] Free MaxMind account → license key → download **GeoLite2-City** and **GeoLite2-ASN** `.mmdb` into `data/geoip/` (create it; git-ignored); share privately with Lakshmi; add MaxMind attribution to README
 
 ### Lakshmi only
 - [ ] Accept the GitHub collaborator invite
 - [ ] Clone the repo, copy `.env.example` → `.env`, run `npm install`, `npm run db:up`, confirm both containers are running
-- [ ] Put the `.mmdb` files Divya shares into `data/geoip/`
+- [ ] Put the `.mmdb` files Divya shares into `data/geoip/` (create it)
 - [ ] `npx playwright install` (for E2E tests, needed from Week 4)
 - [ ] Read: React + Vite guide, MSW quickstart, Socket.IO client docs, Playwright getting started
 
@@ -247,3 +246,4 @@ Divya (~60%): security engine, SDK, server, infra. Lakshmi (~40%): apps, dashboa
 | --- | --- | --- |
 | 2026-12-24 | Divya | Initial specification |
 | 2026-12-25 | Divya | Docker setup command is now `npm run db:up`, because Compose does not find the root `.env` when run with `-f infra/docker-compose.yml` |
+| 2026-12-25 | Divya | Simpler layout (§8): `packages/engine` and `apps/securebank-api` are now `backend/`; `packages/ghost-client` is now `frontend/client-sdk/`; `apps/securebank-web` is now `frontend/bank-web/`; `apps/admin-dashboard` is now `frontend/admin-dashboard/`; `docker-compose.yml` moved to the root; `docs/` removed. Folders are created only when their work starts |

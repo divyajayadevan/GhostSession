@@ -23,7 +23,7 @@ npm run db:up
 npm run dev
 ```
 
-Change the placeholder passwords in `.env` before running `npm run db:up`. Each password appears twice: on its own and inside the matching URL.
+Change the placeholder passwords in `.env` before running `npm run db:up`. Each password appears twice: on its own and inside the matching URL. If you change the PostgreSQL password after the first start, run `docker compose down -v` first. This **deletes all local database data**.
 
 Then open <http://localhost:4000/health>, which should show `{"status":"ok"}`.
 
@@ -33,7 +33,7 @@ Then open <http://localhost:4000/health>, which should show `{"status":"ok"}`.
 | ------------------- | -------------------------------------------------- |
 | `npm run dev`       | Start the API on port 4000, restarting on changes  |
 | `npm run lint`      | Check code quality                                 |
-| `npm run typecheck` | Check types in every package and app               |
+| `npm run typecheck` | Check types                                        |
 | `npm test`          | Run all tests                                      |
 | `npm run format`    | Format the code                                    |
 | `npm run db:up`     | Start Redis and PostgreSQL, and wait until healthy |
@@ -49,4 +49,4 @@ Then open <http://localhost:4000/health>, which should show `{"status":"ok"}`.
 
 This product includes GeoLite2 data created by MaxMind, available from <https://www.maxmind.com>.
 
-The GeoLite2 database files are licensed by MaxMind and are not included in this repository. Place your own copies in `data/geoip/`.
+The GeoLite2 database files are licensed by MaxMind and are not included in this repository. Create `data/geoip/` and place your own copies there.
