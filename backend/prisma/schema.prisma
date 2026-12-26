@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  user
+  admin
+
+  @@map("role")
+}
+
+enum AccountType {
+  savings
+  current
+
+  @@map("account_type")
+}
+
+enum SessionStatus {
+  active
+  stepup
+  revoked
+
+  @@map("session_status")
+}
+
+enum Decision {
+  allow
+  stepup
+  revoke
+
+  @@map("decision")
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  email        String        @unique
+  passwordHash String        @map("password_hash")
+  name         String
+  role         Role          @default(user)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  accounts     Account[]
+  sessions     Session[]
+  alerts       Alert[]
+  adminActions AdminAction[]
+
+  @@map("users")
+}
+
+model Account {
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @map("user_id") @db.Uuid
+  accountNumber String        @unique @map("account_number")
+  type          AccountType
+  /// Whole paise (Rs 100 = 10000), so amounts never suffer rounding errors.
+  balancePaise  Int           @map("balance_paise")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  user          User          @relation(fields: [userId], references: [id])
+  sent          Transaction[] @relation("from")
+  received      Transaction[] @relation("to")
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Transaction {
+  id            String   @id @default(uuid()) @db.Uuid
+  fromAccountId String   @map("from_account_id") @db.Uuid
+  toAccountId   String   @map("to_account_id") @db.Uuid
+  amountPaise   Int      @map("amount_paise")
+  note          String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  from          Account  @relation("from", fields: [fromAccountId], references: [id])
+  to            Account  @relation("to", fields: [toAccountId], references: [id])
+
+  @@index([fromAccountId, createdAt])
+  @@index([toAccountId, createdAt])
+  @@map("transactions")
+}
+
+/// Permanent history. Redis holds the live session state used for security checks.
+model Session {
+  /// Same value as the `sid` claim in the access token.
+  id           String        @id @db.Uuid
+  userId       String        @map("user_id") @db.Uuid
+  jkt          String
+  fpHash       String        @map("fp_hash")
+  fp           Json
+  userAgent    String        @map("user_agent")
+  ip           String
+  asn          Int?
+  country      String?
+  lat          Float?
+  lon          Float?
+  riskScore    Int           @default(0) @map("risk_score")
+  status       SessionStatus @default(active)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeen     DateTime      @default(now()) @map("last_seen") @db.Timestamptz(3)
+  endedAt      DateTime?     @map("ended_at") @db.Timestamptz(3)
+  endReason    String?       @map("end_reason")
+  user         User          @relation(fields: [userId], references: [id])
+  requestLogs  RequestLog[]
+  alerts       Alert[]
+  adminActions AdminAction[]
+
+  @@index([userId, createdAt])
+  @@index([status, lastSeen])
+  @@map("sessions")
+}
+
+model RequestLog {
+  id         Int      @id @default(autoincrement())
+  /// Empty when a request has no usable session, such as one with an invalid token.
+  sessionId  String?  @map("session_id") @db.Uuid
+  method     String
+  path       String
+  ip         String
+  country    String?
+  userAgent  String   @map("user_agent")
+  score      Int
+  decision   Decision
+  reasons    Json     @default("[]")
+  statusCode Int      @map("status_code")
+  /// Time added by the GhostSession checks, not the whole request.
+  latencyMs  Float    @map("latency_ms")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  session    Session? @relation(fields: [sessionId], references: [id])
+
+  @@index([sessionId, createdAt])
+  @@index([createdAt])
+  @@map("request_logs")
+}
+
+model Alert {
+  id        String   @id @default(uuid()) @db.Uuid
+  sessionId String   @map("session_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  score     Int
+  reasons   Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  session   Session  @relation(fields: [sessionId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([sessionId])
+  @@index([createdAt])
+  @@map("alerts")
+}
+
+model AdminAction {
+  id              String   @id @default(uuid()) @db.Uuid
+  adminId         String   @map("admin_id") @db.Uuid
+  action          String
+  targetSessionId String?  @map("target_session_id") @db.Uuid
+  details         Json     @default("{}")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  admin           User     @relation(fields: [adminId], references: [id])
+  targetSession   Session? @relation(fields: [targetSessionId], references: [id])
+
+  @@index([createdAt])
+  @@map("admin_actions")
+}

@@ -10,6 +10,9 @@ test-results/
 .eslintcache
 .vite/
 
+# Prisma client, recreated by npm install
+backend/src/generated/
+
 # Logs
 logs/
 *.log

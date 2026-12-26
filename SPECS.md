@@ -84,7 +84,7 @@ Target overhead: p95 < 15 ms per request. Target alert/logout latency: < 1 s.
 | `rate:{sid}` | Counter | requests this minute (R9) | 60 s |
 | `config:risk` | Hash | weights, thresholds, toggles | – |
 
-**PostgreSQL tables (Prisma):** `users`, `sessions`, `request_logs` (reasons JSONB), `alerts`, `admin_actions`, `accounts`, `transactions`.
+**PostgreSQL tables (Prisma):** `users`, `sessions`, `request_logs` (reasons JSONB), `alerts`, `admin_actions`, `accounts`, `transactions`. Admins are `users` with role `admin`. Money is stored as whole paise (₹100 = 10000).
 
 ## 6. Interfaces (draft – finalised and frozen in task T01)
 
@@ -111,7 +111,7 @@ Lakshmi's apps call only these. Divya may change internals freely.
 | JWT + DPoP | `jose` |
 | Client crypto | Browser WebCrypto (ECDSA P-256, `extractable:false`) + IndexedDB |
 | Session store | Redis 7 via `ioredis` |
-| Database | PostgreSQL 16 via Prisma |
+| Database | PostgreSQL 16 via Prisma 7 (with `@prisma/adapter-pg`) |
 | GeoIP / ASN | MaxMind GeoLite2 City + ASN `.mmdb` via `maxmind` |
 | UA parsing | `ua-parser-js` |
 | Passwords | `bcrypt` |
@@ -247,3 +247,4 @@ Divya (~60%): security engine, SDK, server, infra. Lakshmi (~40%): apps, dashboa
 | 2026-12-24 | Divya | Initial specification |
 | 2026-12-25 | Divya | Docker setup command is now `npm run db:up`, because Compose does not find the root `.env` when run with `-f infra/docker-compose.yml` |
 | 2026-12-25 | Divya | Simpler layout (§8): `packages/engine` and `apps/securebank-api` are now `backend/`; `packages/ghost-client` is now `frontend/client-sdk/`; `apps/securebank-web` is now `frontend/bank-web/`; `apps/admin-dashboard` is now `frontend/admin-dashboard/`; `docker-compose.yml` moved to the root; `docs/` removed. Folders are created only when their work starts |
+| 2026-12-26 | Divya | Database (§5, §7): admins are `users` with role `admin`; money is stored as whole paise; Prisma pinned to 7.10.1 with `@prisma/adapter-pg`, because Prisma 8 has no matching client and adapter yet |
