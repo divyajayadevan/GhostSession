@@ -19,6 +19,7 @@ git clone https://github.com/divyajayadevan/GhostSession.git
 cd GhostSession
 cp .env.example .env
 npm install
+npm run keys:create
 npm run db:up
 npm run db:migrate
 npm run db:seed
@@ -35,18 +36,19 @@ Then open <http://localhost:4000/health>, which should show `{"status":"ok"}`.
 
 ## Commands
 
-| Command              | What it does                                          |
-| -------------------- | ----------------------------------------------------- |
-| `npm run dev`        | Start the API on port 4000, restarting on changes     |
-| `npm run lint`       | Check code quality                                    |
-| `npm run typecheck`  | Check types                                           |
-| `npm test`           | Run all tests (needs `npm run db:up` first)           |
-| `npm run format`     | Format the code                                       |
-| `npm run db:up`      | Start Redis and PostgreSQL, and wait until healthy    |
-| `npm run db:down`    | Stop them and keep the data                           |
-| `npm run db:migrate` | Create or update the database tables                  |
-| `npm run db:seed`    | Add the demo users, accounts and transfers            |
-| `npm run db:reset`   | **Delete all database data** and reload the demo data |
+| Command               | What it does                                            |
+| --------------------- | ------------------------------------------------------- |
+| `npm run dev`         | Start the API on port 4000, restarting on changes       |
+| `npm run keys:create` | Create your private token signing key (once per laptop) |
+| `npm run lint`        | Check code quality                                      |
+| `npm run typecheck`   | Check types                                             |
+| `npm test`            | Run all tests (needs `npm run db:up` first)             |
+| `npm run format`      | Format the code                                         |
+| `npm run db:up`       | Start Redis and PostgreSQL, and wait until healthy      |
+| `npm run db:down`     | Stop them and keep the data                             |
+| `npm run db:migrate`  | Create or update the database tables                    |
+| `npm run db:seed`     | Add the demo users, accounts and transfers              |
+| `npm run db:reset`    | **Delete all database data** and reload the demo data   |
 
 ## Project documents
 

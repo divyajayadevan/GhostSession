@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
+import { loadConfig } from './config.js';
 
-const port = Number(process.env.PORT ?? 4000);
+const { port } = loadConfig(process.env);
 
 createApp().listen(port, (error) => {
   if (error) throw error;
