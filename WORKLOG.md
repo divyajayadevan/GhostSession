@@ -21,6 +21,14 @@ Times are IST (Asia/Kolkata).
 
 <!-- New entries go directly below this line -->
 
+### 2026-12-30 18:00 IST · Login and logout (T05) and Redis sessions (T06) · Divya
+- **Commit:** 583dc98 (tokens), 50b5939 (sessions) and 5e5eb70 (login and logout) on branch login-and-logout
+- **What was implemented:** Customers can log in with email and password and get a 10-minute access token. Logging out cancels the session, so the token stops working immediately.
+- **How it was implemented:** ES256 tokens with `jose`, signed with a private key made by `npm run keys:create` (not in git). Sessions are saved in Redis for 24 hours with `ioredis`. The guard in `backend/src/sessions/require-session.ts` checks the token and then the Redis session, and blocks the request if Redis is down. Unknown emails still go through a password check, so reply times do not reveal which emails exist. Routes are in `backend/src/auth/auth.routes.ts`.
+- **Tests:** All 47 Vitest tests pass (39 new); lint and typecheck pass. Manually checked with curl on Divya's laptop: login returned a token, a wrong password and the admin account got `401 invalid_credentials`, logout returned `204`, and the same token then got `401 session_revoked`.
+- **Deviations from SPECS / alternatives considered:** T05 and T06 were done together, because logout cannot cancel a token without stored sessions. SPECS §6 now has the login response and four new errors: `invalid_credentials`, `invalid_request`, `service_unavailable` and `internal_error`. The bank login refuses admin accounts, which will use `POST /admin/login` (T30). `revoked:jti` is not used yet, because logout cancels the whole session.
+- **Open issues / next steps:** A stolen token still works until logout or expiry; the device-key check (T13) fixes this. The PostgreSQL `sessions` table is not filled yet, because it needs the device key and fingerprint. There is no limit on repeated wrong passwords; consider this in the security review (T41). Lakshmi to review the login response and new errors with the shared contracts (T01), which are the next task.
+
 ### 2026-12-26 18:35 IST · Database schema and demo data (T04) · Divya
 - **Commit:** be542c0 on branch database-schema-and-demo-data
 - **What was implemented:** The 7 PostgreSQL tables from SPECS §5, plus demo data: two customers with two accounts each, one admin and 10 past transfers. New commands: `npm run db:migrate`, `db:seed` and `db:reset`.
