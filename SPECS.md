@@ -94,7 +94,8 @@ Target overhead: p95 < 15 ms per request. Target alert/logout latency: < 1 s.
 - Auth: `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/step-up`
 - Bank: `GET /api/accounts`, `GET /api/transactions`, `POST /api/transfer`
 - Admin: `POST /admin/login`, `GET /admin/sessions`, `GET /admin/sessions/:sid`, `GET /admin/sessions/:sid/events`, `POST /admin/sessions/:sid/revoke`, `GET /admin/alerts`, `GET /admin/stats`, `GET /admin/config`, `PUT /admin/config`
-- Errors: `401 {error: "invalid_token" | "dpop_invalid" | "step_up_required" | "session_revoked"}`
+- Login: send `{email, password}`, get `200 {accessToken, expiresIn, user: {id, name, email}}`. Admin accounts are refused here; they use `POST /admin/login`. Logout returns `204`.
+- Errors: `401 {error: "invalid_token" | "invalid_credentials" | "dpop_invalid" | "step_up_required" | "session_revoked"}`, `400 {error: "invalid_request"}`, `503 {error: "service_unavailable"}` (Redis is down, so the request is blocked), `500 {error: "internal_error"}`
 
 **Socket.IO events** – admin room: `alert:new`, `session:update`, `session:revoked`, `request:scored` · user room: `session:revoked`, `stepup:required`
 
@@ -248,3 +249,4 @@ Divya (~60%): security engine, SDK, server, infra. Lakshmi (~40%): apps, dashboa
 | 2026-12-25 | Divya | Docker setup command is now `npm run db:up`, because Compose does not find the root `.env` when run with `-f infra/docker-compose.yml` |
 | 2026-12-25 | Divya | Simpler layout (§8): `packages/engine` and `apps/securebank-api` are now `backend/`; `packages/ghost-client` is now `frontend/client-sdk/`; `apps/securebank-web` is now `frontend/bank-web/`; `apps/admin-dashboard` is now `frontend/admin-dashboard/`; `docker-compose.yml` moved to the root; `docs/` removed. Folders are created only when their work starts |
 | 2026-12-26 | Divya | Database (§5, §7): admins are `users` with role `admin`; money is stored as whole paise; Prisma pinned to 7.10.1 with `@prisma/adapter-pg`, because Prisma 8 has no matching client and adapter yet |
+| 2026-12-30 | Divya | Login and logout (§6): added the login response and the errors `invalid_credentials`, `invalid_request`, `service_unavailable` and `internal_error`; the bank login refuses admin accounts. For Lakshmi to review with the contracts |

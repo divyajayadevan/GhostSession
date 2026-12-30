@@ -5,24 +5,33 @@ import { db } from './client.js';
 
 const runSeed = () => execFileSync(process.execPath, ['--import', 'tsx', 'prisma/seed.ts']);
 
+// Other test files share this database, so only look at and clear the demo rows.
+const demoUser = { email: { endsWith: '@securebank.test' } };
+
 const countRows = async () => ({
-  users: await db.user.count(),
-  accounts: await db.account.count(),
-  transactions: await db.transaction.count(),
+  users: await db.user.count({ where: demoUser }),
+  accounts: await db.account.count({ where: { user: demoUser } }),
+  transactions: await db.transaction.count({ where: { from: { user: demoUser } } }),
 });
 
 beforeAll(async () => {
   const [row] = await db.$queryRaw<{ name: string }[]>`SELECT current_database() AS name`;
   if (!row?.name.endsWith('_test')) throw new Error('Refusing to clear a non-test database');
 
-  await db.$executeRaw`TRUNCATE users, accounts, transactions, sessions, request_logs, alerts, admin_actions CASCADE`;
+  await db.transaction.deleteMany({ where: { from: { user: demoUser } } });
+  await db.account.deleteMany({ where: { user: demoUser } });
+  await db.user.deleteMany({ where: demoUser });
   runSeed();
 }, 30_000);
 
 afterAll(() => db.$disconnect());
 
 it('seeds two customers with two accounts each, and one admin', async () => {
-  const users = await db.user.findMany({ include: { accounts: true }, orderBy: { email: 'asc' } });
+  const users = await db.user.findMany({
+    where: demoUser,
+    include: { accounts: true },
+    orderBy: { email: 'asc' },
+  });
 
   expect(users.map((user) => [user.email, user.role, user.accounts.length])).toEqual([
     ['admin@securebank.test', 'admin', 0],
@@ -65,7 +74,7 @@ it('rejects a negative balance', async () => {
 });
 
 it.each([0, -100])('rejects a transfer of %i paise', async (amountPaise) => {
-  const [from, to] = await db.account.findMany({ take: 2 });
+  const [from, to] = await db.account.findMany({ where: { user: demoUser }, take: 2 });
   const create = db.transaction.create({
     data: { fromAccountId: from!.id, toAccountId: to!.id, amountPaise },
   });
