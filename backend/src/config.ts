@@ -2,6 +2,7 @@ export interface Config {
   port: number;
   jwtIssuer: string;
   jwtPrivateKeyPath: string;
+  redisUrl: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
@@ -20,5 +21,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     port,
     jwtIssuer: required('JWT_ISSUER'),
     jwtPrivateKeyPath: required('JWT_PRIVATE_KEY_PATH'),
+    redisUrl: required('REDIS_URL'),
   };
 }

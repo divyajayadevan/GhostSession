@@ -1,13 +1,19 @@
 import { expect, it } from 'vitest';
 import { loadConfig } from './config.js';
 
-const env = { PORT: '4000', JWT_ISSUER: 'ghostsession', JWT_PRIVATE_KEY_PATH: './key.pem' };
+const env = {
+  PORT: '4000',
+  JWT_ISSUER: 'ghostsession',
+  JWT_PRIVATE_KEY_PATH: './key.pem',
+  REDIS_URL: 'redis://127.0.0.1:6379',
+};
 
 it('reads the settings', () => {
   expect(loadConfig(env)).toEqual({
     port: 4000,
     jwtIssuer: 'ghostsession',
     jwtPrivateKeyPath: './key.pem',
+    redisUrl: 'redis://127.0.0.1:6379',
   });
 });
 
